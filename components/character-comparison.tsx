@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import HanziWriterComponent from "./hanzi-writer-component"
 
 interface CharacterComparisonProps {
@@ -9,6 +9,10 @@ interface CharacterComparisonProps {
 
 export default function CharacterComparison({ characters }: CharacterComparisonProps) {
   const [selectedCharacter, setSelectedCharacter] = useState(characters[0] || "")
+
+  useEffect(() => {
+    setSelectedCharacter(characters[0] || "")
+  }, [characters])
 
   if (characters.length === 0) return null
 

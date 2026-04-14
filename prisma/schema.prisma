@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  active
+  suspended
+}
+
+enum RoleCode {
+  super_admin
+  content_admin
+  reviewer
+  learner
+}
+
+enum CourseLevel {
+  beginner
+  intermediate
+  advanced
+}
+
+enum CourseStatus {
+  draft
+  review
+  published
+  archived
+}
+
+enum ModuleStatus {
+  draft
+  published
+}
+
+enum LessonStatus {
+  draft
+  review
+  published
+  archived
+}
+
+model User {
+  id        String     @id @db.Uuid
+  email     String     @unique
+  name      String?
+  googleId  String?    @unique
+  status    UserStatus @default(active)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  userRoles     UserRole[]
+  createdCourses Course[] @relation("CourseCreatedBy")
+  createdLessons Lesson[] @relation("LessonCreatedBy")
+}
+
+model Role {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code      RoleCode  @unique
+  name      String
+  createdAt DateTime  @default(now())
+
+  userRoles UserRole[]
+}
+
+model UserRole {
+  userId     String   @db.Uuid
+  roleId     String   @db.Uuid
+  assignedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model Course {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug             String       @unique
+  title            String
+  description      String?
+  level            CourseLevel
+  languagePair     String
+  status           CourseStatus @default(draft)
+  coverImageUrl    String?
+  estimatedMinutes Int?
+  createdBy        String       @db.Uuid
+  publishedAt      DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  creator User     @relation("CourseCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  modules Module[]
+
+  @@index([status])
+  @@index([level])
+  @@index([createdBy])
+}
+
+model Module {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId    String       @db.Uuid
+  title       String
+  description String?
+  orderNo     Int
+  status      ModuleStatus @default(draft)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@unique([courseId, orderNo])
+}
+
+model Lesson {
+  id                   String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  moduleId             String       @db.Uuid
+  title                String
+  objective            String?
+  orderNo              Int
+  status               LessonStatus @default(draft)
+  passingScore         Int          @default(70)
+  minCompletionPercent Int          @default(80)
+  createdBy            String       @db.Uuid
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  module  Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  creator User   @relation("LessonCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+
+  @@unique([moduleId, orderNo])
+}

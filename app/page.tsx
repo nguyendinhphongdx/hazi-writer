@@ -32,7 +32,7 @@ export default function ChineseCharacterLearning() {
   const [error, setError] = useState<string | null>(null)
   const [selectedCharacter, setSelectedCharacter] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState<"individual" | "comparison">("individual")
-  
+
   // Create ref for animation section
   const animationRef = useRef<HTMLDivElement>(null)
 
@@ -111,13 +111,6 @@ export default function ChineseCharacterLearning() {
     generateChineseCharacters()
   }
 
-  // Handle Enter key press
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      generateChineseCharacters()
-    }
-  }
-
   // Get difficulty color
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
@@ -167,7 +160,6 @@ export default function ChineseCharacterLearning() {
                   type="text"
                   value={inputWord}
                   onChange={(e) => setInputWord(e.target.value)}
-                  onKeyPress={handleKeyPress}
                   placeholder="Ví dụ: xin chào, hello, 你好, 学习..."
                   className="flex-1 px-3 sm:px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all duration-200 text-base sm:text-lg"
                   disabled={isLoading}
@@ -298,7 +290,7 @@ export default function ChineseCharacterLearning() {
                           </div>
                           <HanziWriterComponent 
                             character={char} 
-                            pinyin={results?.characters.find(charData => charData.character === selectedCharacter)?.pinyin}
+                            pinyin={results?.characters.find(charData => charData.character === char)?.pinyin}
                             size={250}
                           />
                         </div>

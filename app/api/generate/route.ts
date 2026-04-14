@@ -1,6 +1,8 @@
 import { generateObject } from "ai"
 import { google } from "@ai-sdk/google"
 import { z } from "zod"
+import { getClientIp, isRateLimited } from "@/lib/rate-limit"
+import { generateRequestSchema } from "@/server/schemas/generate.schema"
 
 const ChineseCharacterSchema = z.object({
   characters: z.array(
@@ -17,20 +19,46 @@ const ChineseCharacterSchema = z.object({
 
 export async function POST(req: Request) {
   try {
-    // Check if API key is available
+    const ip = getClientIp(req)
+    if (isRateLimited(ip)) {
+      return Response.json(
+        {
+          error: "Too many requests. Please wait and try again.",
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": "60",
+          },
+        },
+      )
+    }
+
     const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY
-    console.log("API Key available:", !!apiKey)
-    
+
     if (!apiKey) {
       console.error("Google AI API key is not set")
       return Response.json({ error: "API key is not configured" }, { status: 500 })
     }
 
-    const { word } = await req.json()
-
-    if (!word) {
-      return Response.json({ error: "Word is required" }, { status: 400 })
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return Response.json({ error: "Invalid JSON body" }, { status: 400 })
     }
+
+    const parsedBody = generateRequestSchema.safeParse(body)
+    if (!parsedBody.success) {
+      return Response.json(
+        {
+          error: parsedBody.error.issues[0]?.message || "Invalid input",
+        },
+        { status: 400 },
+      )
+    }
+
+    const word = parsedBody.data.word
 
     const result = await generateObject({
       model: google("gemini-2.0-flash"),

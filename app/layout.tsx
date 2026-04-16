@@ -1,6 +1,8 @@
 import type React from "react"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
+import { AuthProvider } from "@/components/auth-provider"
+import { Toaster } from "@/components/ui/sonner"
 import "./globals.css"
 
 const inter = Inter({ subsets: ["latin"] })
@@ -40,7 +42,12 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="HanziWriter" />
         <meta name="format-detection" content="telephone=no, email=no, address=no" />
       </head>
-      <body className={`${inter.className} touch-manipulation`}>{children}</body>
+      <body className={`${inter.className} touch-manipulation`}>
+        <AuthProvider>
+          {children}
+          <Toaster richColors position="top-right" />
+        </AuthProvider>
+      </body>
     </html>
   )
 }

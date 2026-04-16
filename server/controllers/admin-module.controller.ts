@@ -1,32 +1,57 @@
 import { ok } from "@/lib/api-response"
-import { prisma } from "@/lib/prisma"
+import { parseBody } from "@/lib/parse-body"
 import { getAuthContext } from "@/server/auth/get-auth-context"
-import { HttpError } from "@/server/errors/http-error"
 import { requireRole } from "@/server/policies/require-role"
-import { createModuleSchema } from "@/server/schemas/module.schema"
+import { createModuleSchema, updateModuleSchema, updateModuleStatusSchema } from "@/server/schemas/module.schema"
 import { adminModuleService } from "@/server/services/admin-module.service"
+
+export async function listAdminModulesController(courseId: string) {
+  const auth = await getAuthContext(true)
+  requireRole(auth, ["super_admin", "content_admin", "reviewer"])
+
+  const modules = await adminModuleService.listModules(courseId)
+  return ok(modules)
+}
+
+export async function getAdminModuleController(id: string) {
+  const auth = await getAuthContext(true)
+  requireRole(auth, ["super_admin", "content_admin", "reviewer"])
+
+  const mod = await adminModuleService.getModule(id)
+  return ok(mod)
+}
 
 export async function createAdminModuleController(req: Request, courseId: string) {
   const auth = await getAuthContext(true)
   requireRole(auth, ["super_admin", "content_admin"])
 
-  const course = await prisma.course.findUnique({ where: { id: courseId } })
-  if (!course) {
-    throw new HttpError(404, "NOT_FOUND", "Course not found")
-  }
+  const data = await parseBody(req, createModuleSchema)
+  const mod = await adminModuleService.createModule(courseId, data)
+  return ok(mod, undefined, 201)
+}
 
-  let body: unknown
-  try {
-    body = await req.json()
-  } catch {
-    throw new HttpError(400, "VALIDATION_ERROR", "Invalid JSON body")
-  }
+export async function updateAdminModuleController(req: Request, id: string) {
+  const auth = await getAuthContext(true)
+  requireRole(auth, ["super_admin", "content_admin"])
 
-  const parsed = createModuleSchema.safeParse(body)
-  if (!parsed.success) {
-    throw new HttpError(400, "VALIDATION_ERROR", "Payload is invalid", parsed.error.flatten())
-  }
+  const data = await parseBody(req, updateModuleSchema)
+  const mod = await adminModuleService.updateModule(id, data)
+  return ok(mod)
+}
 
-  const module = await adminModuleService.createModule(courseId, parsed.data)
-  return ok(module, undefined, 201)
+export async function updateAdminModuleStatusController(req: Request, id: string) {
+  const auth = await getAuthContext(true)
+  requireRole(auth, ["super_admin", "content_admin"])
+
+  const { status } = await parseBody(req, updateModuleStatusSchema)
+  const mod = await adminModuleService.updateModuleStatus(id, status)
+  return ok(mod)
+}
+
+export async function deleteAdminModuleController(id: string) {
+  const auth = await getAuthContext(true)
+  requireRole(auth, ["super_admin"])
+
+  await adminModuleService.deleteModule(id)
+  return ok({ deleted: true })
 }

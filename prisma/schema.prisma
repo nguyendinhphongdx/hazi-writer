@@ -53,9 +53,12 @@ model User {
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 
-  userRoles     UserRole[]
-  createdCourses Course[] @relation("CourseCreatedBy")
-  createdLessons Lesson[] @relation("LessonCreatedBy")
+  userRoles      UserRole[]
+  createdCourses Course[]         @relation("CourseCreatedBy")
+  createdLessons Lesson[]         @relation("LessonCreatedBy")
+  enrollments    Enrollment[]
+  attempts       LessonAttempt[]
+  progress       LessonProgress[]
 }
 
 model Role {
@@ -93,8 +96,9 @@ model Course {
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
-  creator User     @relation("CourseCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
-  modules Module[]
+  creator     User         @relation("CourseCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  modules     Module[]
+  enrollments Enrollment[]
 
   @@index([status])
   @@index([level])
@@ -133,5 +137,126 @@ model Lesson {
   module  Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   creator User   @relation("LessonCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
 
+  blocks   LessonBlock[]
+  attempts LessonAttempt[]
+  progress LessonProgress[]
+
   @@unique([moduleId, orderNo])
+}
+
+// ─── Lesson Content Blocks ───────────────────────────────────────────
+
+enum BlockType {
+  vocabulary
+  sentence
+  explanation
+  quiz
+}
+
+model LessonBlock {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lessonId  String    @db.Uuid
+  type      BlockType
+  orderNo   Int
+  content   Json      // structure depends on block type
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  lesson    Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  questions QuizQuestion[]
+
+  @@unique([lessonId, orderNo])
+}
+
+// ─── Quiz Questions & Options ────────────────────────────────────────
+
+enum QuizType {
+  multiple_choice
+  stroke_order
+  pinyin_match
+  meaning_match
+}
+
+model QuizQuestion {
+  id       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  blockId  String   @db.Uuid
+  type     QuizType
+  orderNo  Int
+  prompt   String   // the question text or character to quiz on
+  hint     String?
+  points   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  block   LessonBlock  @relation(fields: [blockId], references: [id], onDelete: Cascade)
+  options QuizOption[]
+
+  @@unique([blockId, orderNo])
+}
+
+model QuizOption {
+  id         String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  questionId String  @db.Uuid
+  label      String
+  isCorrect  Boolean @default(false)
+  orderNo    Int
+
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, orderNo])
+}
+
+// ─── Learner Progress ────────────────────────────────────────────────
+
+enum EnrollmentStatus {
+  active
+  completed
+  dropped
+}
+
+model Enrollment {
+  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String           @db.Uuid
+  courseId   String           @db.Uuid
+  status    EnrollmentStatus @default(active)
+  enrolledAt DateTime        @default(now())
+  completedAt DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+}
+
+model LessonAttempt {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @db.Uuid
+  lessonId    String   @db.Uuid
+  score       Int      // percentage 0-100
+  totalPoints Int
+  earnedPoints Int
+  passed      Boolean
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([userId, lessonId])
+}
+
+model LessonProgress {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String   @db.Uuid
+  lessonId       String   @db.Uuid
+  lastBlockOrder Int      @default(0) // resume position
+  bestScore      Int      @default(0)
+  attemptCount   Int      @default(0)
+  completed      Boolean  @default(false)
+  updatedAt      DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
 }

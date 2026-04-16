@@ -1,9 +1,9 @@
-import { createAdminCourseController, listAdminCoursesController } from "@/server/controllers/admin-course.controller"
+import { listAdminCoursesController, createAdminCourseController } from "@/server/controllers/admin-course.controller"
 import { handleRouteError } from "@/server/errors/handle-route-error"
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    return await listAdminCoursesController()
+    return await listAdminCoursesController(req)
   } catch (error) {
     return handleRouteError(error)
   }

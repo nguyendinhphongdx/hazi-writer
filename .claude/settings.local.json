@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx prisma *)",
+      "Bash(npx prisma@6.6.0 validate)",
+      "Bash(mkdir -p app/api/v1/admin/courses/\\\\[courseId\\\\])",
+      "Bash(mkdir -p app/api/v1/admin/modules/\\\\[moduleId\\\\])",
+      "Bash(mkdir -p app/api/v1/admin/lessons/\\\\[lessonId\\\\]/blocks)",
+      "Bash(mkdir -p app/api/v1/admin/blocks/\\\\[blockId\\\\]/questions)",
+      "Bash(mkdir -p app/api/v1/admin/blocks/\\\\[blockId\\\\])",
+      "Bash(npx tsc *)",
+      "Bash(./node_modules/.bin/tsc --noEmit)",
+      "Bash(npx next *)",
+      "Bash(node_modules/.bin/next lint *)",
+      "Bash(ls node_modules/.bin/next*)",
+      "Bash(npm run *)",
+      "Bash(npm install *)",
+      "Bash(npx -y typescript@5 --noEmit --pretty)",
+      "Bash(npx -y tsc-files@1 --noEmit server/services/admin-course.service.ts)",
+      "Bash(mkdir -p app/admin/courses/\\\\[courseId\\\\]/lessons/\\\\[lessonId\\\\])",
+      "Bash(mkdir -p app/learn/courses/\\\\[courseId\\\\])",
+      "Bash(mkdir -p app/learn/lessons/\\\\[lessonId\\\\])",
+      "Bash(mkdir -p app/learn/my-courses)",
+      "Bash(mkdir -p components/admin)",
+      "Bash(mkdir -p app/auth/callback)",
+      "Bash(mkdir -p app/login)"
+    ]
+  }
+}

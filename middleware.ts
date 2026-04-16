@@ -34,9 +34,13 @@ export async function middleware(req: NextRequest) {
 
   const isAdminPath = req.nextUrl.pathname.startsWith("/admin")
   const isAdminApiPath = req.nextUrl.pathname.startsWith("/api/v1/admin")
+  const isProtectedLearnApi =
+    req.nextUrl.pathname.startsWith("/api/v1/learn/enrollments") ||
+    req.nextUrl.pathname.includes("/progress") ||
+    req.nextUrl.pathname.includes("/submit")
 
-  if ((isAdminPath || isAdminApiPath) && !user) {
-    if (isAdminApiPath) {
+  if ((isAdminPath || isAdminApiPath || isProtectedLearnApi) && !user) {
+    if (isAdminApiPath || isProtectedLearnApi) {
       return NextResponse.json(
         {
           success: false,
@@ -59,5 +63,11 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/v1/admin/:path*"],
+  matcher: [
+    "/admin/:path*",
+    "/api/v1/admin/:path*",
+    "/api/v1/learn/enrollments/:path*",
+    "/api/v1/learn/lessons/:path*",
+    "/api/v1/learn/courses/:path*/progress",
+  ],
 }

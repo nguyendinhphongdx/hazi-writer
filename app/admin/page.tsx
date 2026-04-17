@@ -6,6 +6,7 @@ import { BookOpen, Layers, FileText, Plus } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { adminApi } from "@/lib/api-client"
+import { DashboardSkeleton } from "@/components/skeletons"
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({ courses: 0, draft: 0, published: 0 })
@@ -21,6 +22,8 @@ export default function AdminDashboard() {
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [])
+
+  if (loading) return <DashboardSkeleton />
 
   return (
     <div className="space-y-6">
@@ -44,7 +47,7 @@ export default function AdminDashboard() {
             <BookOpen className="h-4 w-4 text-gray-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{loading ? "..." : stats.courses}</div>
+            <div className="text-2xl font-bold">{stats.courses}</div>
           </CardContent>
         </Card>
 

@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "sonner"
 import { adminApi, ApiError } from "@/lib/api-client"
+import { CourseListSkeleton } from "@/components/skeletons"
 
 const STATUS_COLORS: Record<string, string> = {
   draft: "bg-gray-100 text-gray-700",
@@ -150,19 +151,23 @@ export default function CoursesPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Title</TableHead>
-              <TableHead>Level</TableHead>
+              <TableHead className="hidden sm:table-cell">Level</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-center">Modules</TableHead>
+              <TableHead className="hidden md:table-cell text-center">Modules</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-gray-400">
-                  Loading...
-                </TableCell>
-              </TableRow>
+              Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell><div className="space-y-1"><div className="h-4 w-40 bg-gray-200 rounded animate-pulse" /><div className="h-3 w-56 bg-gray-100 rounded animate-pulse hidden sm:block" /></div></TableCell>
+                  <TableCell className="hidden sm:table-cell"><div className="h-5 w-16 bg-gray-200 rounded-full animate-pulse" /></TableCell>
+                  <TableCell><div className="h-5 w-16 bg-gray-200 rounded-full animate-pulse" /></TableCell>
+                  <TableCell className="hidden md:table-cell text-center"><div className="h-4 w-6 bg-gray-200 rounded animate-pulse mx-auto" /></TableCell>
+                  <TableCell className="text-right"><div className="h-8 w-8 bg-gray-200 rounded animate-pulse ml-auto" /></TableCell>
+                </TableRow>
+              ))
             ) : courses.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="text-center py-8 text-gray-400">
@@ -180,7 +185,7 @@ export default function CoursesPage() {
                       <p className="text-xs text-gray-400 truncate max-w-xs">{course.description}</p>
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden sm:table-cell">
                     <Badge className={LEVEL_COLORS[course.level]} variant="secondary">
                       {course.level}
                     </Badge>
@@ -190,7 +195,7 @@ export default function CoursesPage() {
                       {course.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-center">{course._count?.modules ?? 0}</TableCell>
+                  <TableCell className="hidden md:table-cell text-center">{course._count?.modules ?? 0}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

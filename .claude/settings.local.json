@@ -23,7 +23,11 @@
       "Bash(mkdir -p app/learn/my-courses)",
       "Bash(mkdir -p components/admin)",
       "Bash(mkdir -p app/auth/callback)",
-      "Bash(mkdir -p app/login)"
+      "Bash(mkdir -p app/login)",
+      "Bash(npm test *)",
+      "Bash(docker run *)",
+      "Bash(docker exec *)",
+      "Bash(docker port *)"
     ]
   }
 }

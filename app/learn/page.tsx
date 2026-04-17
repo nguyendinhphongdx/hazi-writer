@@ -6,7 +6,7 @@ import { BookOpen, Clock, Layers, ChevronRight } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { learnApi, ApiError } from "@/lib/api-client"
+import { learnApi } from "@/lib/api-client"
 
 const LEVEL_COLORS: Record<string, string> = {
   beginner: "bg-blue-100 text-blue-700",
@@ -40,12 +40,16 @@ export default function LearnCoursesPage() {
 
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((i) => (
-            <Card key={i} className="animate-pulse">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Card key={i}>
               <CardContent className="pt-6 space-y-3">
-                <div className="h-5 bg-gray-200 rounded w-3/4" />
-                <div className="h-4 bg-gray-100 rounded w-full" />
-                <div className="h-4 bg-gray-100 rounded w-1/2" />
+                <div className="h-6 w-3/4 bg-gray-200 rounded animate-pulse" />
+                <div className="h-4 w-full bg-gray-100 rounded animate-pulse" />
+                <div className="h-4 w-1/2 bg-gray-100 rounded animate-pulse" />
+                <div className="flex gap-2">
+                  <div className="h-5 w-16 bg-gray-200 rounded-full animate-pulse" />
+                  <div className="h-4 w-20 bg-gray-100 rounded animate-pulse" />
+                </div>
               </CardContent>
             </Card>
           ))}

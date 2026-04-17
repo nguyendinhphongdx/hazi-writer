@@ -1,6 +1,13 @@
 import { PrismaClient, RoleCode } from "@prisma/client"
+import bcrypt from "bcryptjs"
 
 const prisma = new PrismaClient()
+
+const DEFAULT_ADMIN = {
+  email: "admin@hanziwriter.com",
+  password: "admin123",
+  name: "Admin",
+}
 
 async function main() {
   console.log("Seeding roles...")
@@ -19,6 +26,31 @@ async function main() {
     })
   }
   console.log("Roles seeded.")
+
+  // ─── Create default admin account ─────────────────────────
+  const existingAdmin = await prisma.user.findUnique({ where: { email: DEFAULT_ADMIN.email } })
+  if (!existingAdmin) {
+    const passwordHash = await bcrypt.hash(DEFAULT_ADMIN.password, 10)
+    const admin = await prisma.user.create({
+      data: {
+        email: DEFAULT_ADMIN.email,
+        passwordHash,
+        name: DEFAULT_ADMIN.name,
+      },
+    })
+
+    // assign all roles
+    const allRoles = await prisma.role.findMany()
+    for (const role of allRoles) {
+      await prisma.userRole.create({
+        data: { userId: admin.id, roleId: role.id },
+      }).catch(() => {})
+    }
+
+    console.log(`Default admin created: ${DEFAULT_ADMIN.email} / ${DEFAULT_ADMIN.password}`)
+  } else {
+    console.log(`Default admin already exists: ${DEFAULT_ADMIN.email}`)
+  }
 
   // ─── Assign super_admin to first user if exists ────────────
   const firstUser = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } })

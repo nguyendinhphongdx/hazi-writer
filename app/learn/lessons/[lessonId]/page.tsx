@@ -13,6 +13,7 @@ import { Progress } from "@/components/ui/progress"
 import { CharacterCard } from "@/components/learn/character-card"
 import { toast } from "sonner"
 import { learnApi, ApiError } from "@/lib/api-client"
+import { LessonPlayerSkeleton } from "@/components/skeletons"
 
 type Phase = "learn" | "quiz" | "recap"
 
@@ -117,19 +118,19 @@ export default function LessonPlayerPage() {
     }
   }
 
-  if (loading) return <div className="text-center py-12 text-gray-400">Loading...</div>
+  if (loading) return <LessonPlayerSkeleton />
   if (error) return <div className="text-center py-12 text-red-500">{error}</div>
   if (!lesson) return null
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
+    <div className="max-w-2xl mx-auto space-y-4 px-1 sm:px-0">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => router.back()}>
+      <div className="flex items-center gap-2 sm:gap-3">
+        <Button variant="ghost" size="sm" className="shrink-0" onClick={() => router.back()}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <div className="flex-1">
-          <h1 className="font-semibold">{lesson.title}</h1>
+        <div className="flex-1 min-w-0">
+          <h1 className="font-semibold truncate">{lesson.title}</h1>
           <div className="flex items-center gap-2 text-xs text-gray-400">
             <Badge variant="outline" className="capitalize">{phase}</Badge>
             <span>{currentStep + 1} / {totalSteps}</span>
@@ -165,7 +166,7 @@ export default function LessonPlayerPage() {
 
       {/* Navigation */}
       {phase !== "recap" && (
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex items-center justify-between pt-2 pb-4 sm:pb-2 sticky bottom-0 bg-gray-50/95 backdrop-blur -mx-1 px-1 sm:mx-0 sm:px-0 sm:static sm:bg-transparent sm:backdrop-blur-none">
           <Button variant="outline" size="sm" onClick={handlePrev} disabled={currentBlockIdx === 0}>
             <ArrowLeft className="h-4 w-4 mr-1" /> Previous
           </Button>
@@ -279,10 +280,10 @@ function QuizQuestionCard({
           <button
             key={opt.id}
             onClick={() => onSelect(opt.id)}
-            className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-colors ${
+            className={`w-full text-left px-4 py-4 sm:py-3 rounded-lg border-2 transition-colors text-base sm:text-sm touch-manipulation ${
               selectedId === opt.id
                 ? "border-blue-500 bg-blue-50 text-blue-700"
-                : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                : "border-gray-200 hover:border-gray-300 hover:bg-gray-50 active:bg-gray-100"
             }`}
           >
             {opt.label}

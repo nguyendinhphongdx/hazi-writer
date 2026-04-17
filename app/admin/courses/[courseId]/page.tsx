@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import {
   ArrowLeft, Plus, Pencil, Trash2, ChevronDown, ChevronRight,
-  Send, Archive, RotateCcw, FileText,
+  Send, Archive, RotateCcw, FileText, Sparkles,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,6 +17,8 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "sonner"
 import { adminApi, ApiError } from "@/lib/api-client"
+import { CourseDetailSkeleton } from "@/components/skeletons"
+import { AiGenerateDialog } from "@/components/admin/ai-generate-dialog"
 
 const STATUS_COLORS: Record<string, string> = {
   draft: "bg-gray-100 text-gray-700",
@@ -60,6 +62,10 @@ export default function CourseDetailPage() {
 
   // Expanded modules
   const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set())
+
+  // AI generate
+  const [aiDialogOpen, setAiDialogOpen] = useState(false)
+  const [aiType, setAiType] = useState<"course" | "module" | "lesson">("course")
 
   const fetchCourse = useCallback(async () => {
     try {
@@ -146,18 +152,18 @@ export default function CourseDetailPage() {
     })
   }
 
-  if (loading) return <div className="text-center py-12 text-gray-400">Loading...</div>
+  if (loading) return <CourseDetailSkeleton />
   if (error) return <div className="text-center py-12 text-red-500">{error}</div>
   if (!course) return null
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-4 sm:space-y-6 max-w-4xl px-1 sm:px-0">
       {/* Header */}
-      <div className="flex items-start gap-4">
-        <Button variant="ghost" size="sm" onClick={() => router.push("/admin/courses")}>
+      <div className="flex items-start gap-2 sm:gap-4">
+        <Button variant="ghost" size="sm" className="shrink-0" onClick={() => router.push("/admin/courses")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {editing ? (
             <div className="space-y-3">
               <Input
@@ -186,8 +192,8 @@ export default function CourseDetailPage() {
             </div>
           ) : (
             <>
-              <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-bold">{course.title}</h1>
+              <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <h1 className="text-xl sm:text-2xl font-bold">{course.title}</h1>
                 <Badge className={STATUS_COLORS[course.status]}>{course.status}</Badge>
               </div>
               {course.description && <p className="text-gray-500 mt-1">{course.description}</p>}
@@ -226,9 +232,14 @@ export default function CourseDetailPage() {
       {/* Modules & Lessons */}
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Modules & Lessons</h2>
-        <Button size="sm" onClick={() => setModuleDialogOpen(true)}>
-          <Plus className="h-4 w-4 mr-1" /> Add Module
-        </Button>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={() => { setAiType("course"); setAiDialogOpen(true) }}>
+            <Sparkles className="h-4 w-4 mr-1" /> AI Generate
+          </Button>
+          <Button size="sm" onClick={() => setModuleDialogOpen(true)}>
+            <Plus className="h-4 w-4 mr-1" /> Add Module
+          </Button>
+        </div>
       </div>
 
       {course.modules?.length === 0 ? (
@@ -371,6 +382,15 @@ export default function CourseDetailPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* AI Generate Dialog */}
+      <AiGenerateDialog
+        open={aiDialogOpen}
+        onOpenChange={setAiDialogOpen}
+        type={aiType}
+        context={course?.title}
+        onSaved={fetchCourse}
+      />
     </div>
   )
 }

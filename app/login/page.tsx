@@ -1,75 +1,206 @@
 "use client"
 
-import { useSearchParams } from "next/navigation"
-import { GraduationCap } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useState } from "react"
+import { useSearchParams, useRouter } from "next/navigation"
+import Link from "next/link"
+import { Eye, EyeOff, Mail, Lock, Sparkles, BookOpen, BarChart3, Pen } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { useAuth } from "@/components/auth-provider"
 
 export default function LoginPage() {
-  const { signInWithGoogle, loading, user } = useAuth()
+  const { signInWithEmail, loading, user } = useAuth()
   const searchParams = useSearchParams()
-  const error = searchParams.get("error")
+  const router = useRouter()
+  const callbackError = searchParams.get("error")
   const redirect = searchParams.get("redirect")
 
-  // If already logged in, redirect
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState("")
+
   if (user && !loading) {
-    window.location.href = redirect ?? "/"
+    router.push(redirect ?? "/")
     return null
   }
 
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault()
+    setError("")
+    setSubmitting(true)
+    const result = await signInWithEmail(email, password)
+    if (result.error) setError(result.error)
+    else router.push(redirect ?? "/")
+    setSubmitting(false)
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center space-y-2">
-          <div className="flex justify-center">
-            <div className="rounded-full bg-blue-100 p-3">
-              <GraduationCap className="h-8 w-8 text-blue-600" />
-            </div>
+    <div className="min-h-screen flex">
+      <IllustrationPanel />
+
+      {/* ─── Right: Form Panel ────────────────────────── */}
+      <div className="flex-1 flex items-center justify-center bg-gray-50 px-4 py-8">
+        <div className="w-full max-w-md">
+          {/* Mobile logo */}
+          <div className="lg:hidden flex flex-col items-center mb-10">
+            <Link href="/" className="flex items-center gap-2.5">
+              <div className="h-10 w-10 rounded-xl bg-indigo-600 flex items-center justify-center">
+                <span className="text-white font-bold text-xl">字</span>
+              </div>
+              <span className="font-bold text-xl tracking-tight">HanziWriter</span>
+            </Link>
+            <p className="text-sm text-gray-400 mt-2">AI-Powered Chinese Learning</p>
           </div>
-          <CardTitle className="text-xl">Sign in to HanziWriter</CardTitle>
-          <p className="text-sm text-gray-500">Learn Chinese characters with AI</p>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {error && (
-            <div className="text-sm text-red-500 bg-red-50 rounded-lg p-3 text-center">
-              Authentication failed. Please try again.
+
+          {/* Header */}
+          <div className="mb-8">
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Welcome back</h2>
+            <p className="mt-2 text-gray-500">Sign in to continue your learning journey</p>
+          </div>
+
+          {/* Error */}
+          {(error || callbackError) && (
+            <div className="mb-5 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl p-3.5 text-center">
+              {error || "Authentication failed. Please try again."}
             </div>
           )}
 
-          <Button
-            className="w-full"
-            variant="outline"
-            size="lg"
-            onClick={signInWithGoogle}
-            disabled={loading}
-          >
-            <svg className="h-5 w-5 mr-2" viewBox="0 0 24 24">
-              <path
-                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
-                fill="#4285F4"
-              />
-              <path
-                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                fill="#34A853"
-              />
-              <path
-                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                fill="#FBBC05"
-              />
-              <path
-                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                fill="#EA4335"
-              />
-            </svg>
-            Continue with Google
-          </Button>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="text-sm font-medium">Email address</Label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="pl-10 h-11"
+                  required
+                  autoFocus
+                />
+              </div>
+            </div>
 
-          <p className="text-xs text-center text-gray-400">
-            By signing in, you agree to learn Chinese characters every day.
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pl-10 pr-10 h-11"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            <Button type="submit" className="w-full h-11 bg-indigo-600 hover:bg-indigo-700 text-sm font-medium" disabled={submitting}>
+              {submitting ? "Signing in..." : "Sign in"}
+            </Button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-gray-500">
+            Don&apos;t have an account?{" "}
+            <Link href="/register" className="text-indigo-600 font-semibold hover:text-indigo-700">
+              Create account
+            </Link>
           </p>
-        </CardContent>
-      </Card>
+
+          <p className="mt-8 text-center text-xs text-gray-400">
+            By continuing, you agree to learn Chinese characters every day.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── Shared illustration panel ──────────────────────────────
+
+export function IllustrationPanel() {
+  return (
+    <div className="hidden lg:flex lg:w-1/2 relative bg-indigo-600 overflow-hidden">
+      <div className="absolute inset-0">
+        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.15),transparent_50%)]" />
+        <div className="absolute bottom-0 right-0 w-full h-full bg-[radial-gradient(circle_at_70%_80%,rgba(255,255,255,0.1),transparent_50%)]" />
+      </div>
+
+      <div className="absolute inset-0 overflow-hidden select-none pointer-events-none">
+        <span className="absolute top-[8%] left-[10%] text-8xl text-white/[0.07] font-serif">学</span>
+        <span className="absolute top-[20%] right-[15%] text-7xl text-white/[0.06] font-serif">写</span>
+        <span className="absolute top-[45%] left-[5%] text-9xl text-white/[0.05] font-serif">字</span>
+        <span className="absolute top-[35%] right-[8%] text-6xl text-white/[0.08] font-serif">人</span>
+        <span className="absolute bottom-[25%] left-[20%] text-7xl text-white/[0.06] font-serif">大</span>
+        <span className="absolute bottom-[10%] right-[20%] text-8xl text-white/[0.05] font-serif">好</span>
+        <span className="absolute top-[65%] left-[45%] text-6xl text-white/[0.07] font-serif">中</span>
+        <span className="absolute top-[12%] left-[50%] text-5xl text-white/[0.06] font-serif">文</span>
+      </div>
+
+      <div className="relative z-10 flex flex-col justify-between p-12 w-full">
+        <Link href="/" className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
+            <span className="text-white font-bold text-xl">字</span>
+          </div>
+          <div>
+            <span className="text-white font-bold text-xl tracking-tight block">HanziWriter</span>
+            <span className="text-indigo-200 text-xs">AI-Powered Chinese Learning</span>
+          </div>
+        </Link>
+
+        <div className="space-y-6">
+          <h1 className="text-4xl xl:text-5xl font-bold text-white leading-tight">
+            Master Chinese<br />
+            Characters with<br />
+            <span className="text-indigo-200">AI-Powered</span> Learning
+          </h1>
+          <p className="text-indigo-200 text-lg max-w-md leading-relaxed">
+            Professional stroke animations, structured courses, and intelligent quizzes to accelerate your Chinese learning journey.
+          </p>
+
+          <div className="flex flex-wrap gap-3 pt-2">
+            {[
+              { icon: Pen, label: "Stroke Animations" },
+              { icon: BookOpen, label: "Structured Courses" },
+              { icon: Sparkles, label: "AI Analysis" },
+              { icon: BarChart3, label: "Progress Tracking" },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/10 text-white/90 text-sm"
+              >
+                <item.icon className="h-3.5 w-3.5" />
+                {item.label}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4 pt-8">
+          <div className="flex -space-x-2">
+            {["bg-indigo-300", "bg-sky-300", "bg-emerald-300", "bg-amber-300"].map((bg, i) => (
+              <div key={i} className={`h-8 w-8 rounded-full ${bg} border-2 border-indigo-600`} />
+            ))}
+          </div>
+          <p className="text-indigo-200 text-sm">
+            Join learners mastering Chinese characters daily
+          </p>
+        </div>
+      </div>
     </div>
   )
 }

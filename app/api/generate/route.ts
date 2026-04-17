@@ -1,8 +1,11 @@
 import { generateObject } from "ai"
 import { google } from "@ai-sdk/google"
 import { z } from "zod"
-import { getClientIp, isRateLimited } from "@/lib/rate-limit"
+import { getClientIp, createRateLimiter } from "@/lib/rate-limit"
+import { sanitizeForPrompt } from "@/lib/sanitize"
 import { generateRequestSchema } from "@/server/schemas/generate.schema"
+
+const limiter = createRateLimiter({ windowMs: 60_000, max: 15 })
 
 const ChineseCharacterSchema = z.object({
   characters: z.array(
@@ -20,15 +23,16 @@ const ChineseCharacterSchema = z.object({
 export async function POST(req: Request) {
   try {
     const ip = getClientIp(req)
-    if (isRateLimited(ip)) {
+    const rateCheck = limiter.check(ip)
+    if (rateCheck.limited) {
+      const retryAfter = Math.ceil(rateCheck.retryAfterMs / 1000)
       return Response.json(
-        {
-          error: "Too many requests. Please wait and try again.",
-        },
+        { error: "Too many requests. Please wait and try again." },
         {
           status: 429,
           headers: {
-            "Retry-After": "60",
+            "Retry-After": String(retryAfter),
+            "X-RateLimit-Remaining": "0",
           },
         },
       )
@@ -58,7 +62,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const word = parsedBody.data.word
+    const word = sanitizeForPrompt(parsedBody.data.word)
 
     const result = await generateObject({
       model: google("gemini-2.0-flash"),

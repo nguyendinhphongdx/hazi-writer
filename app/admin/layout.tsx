@@ -1,8 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
-import { BookOpen, GraduationCap, LayoutDashboard, ArrowLeft } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { BookOpen, GraduationCap, LayoutDashboard, ArrowLeft, BarChart3, Settings } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { UserMenu } from "@/components/user-menu"
@@ -11,18 +11,16 @@ import { useAuth } from "@/components/auth-provider"
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/courses", label: "Courses", icon: BookOpen },
+  { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
 ]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const router = useRouter()
-  const { user, loading } = useAuth()
+  const { loading } = useAuth()
 
-  // Redirect to login if not authenticated
-  if (!loading && !user) {
-    router.push("/login?redirect=/admin")
-    return null
-  }
+  // Show nothing while checking auth (middleware handles redirect)
+  if (loading) return null
 
   return (
     <div className="flex h-screen bg-gray-50">

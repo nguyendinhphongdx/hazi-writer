@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react"
 import { useParams, useRouter } from "next/navigation"
 import {
   ArrowLeft, Plus, Trash2, Save, Send, RotateCcw, Archive,
-  BookOpen, MessageSquare, HelpCircle, Type, GripVertical, ChevronDown,
+  BookOpen, MessageSquare, HelpCircle, Type, GripVertical, ChevronDown, Sparkles,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,10 +14,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
 import { toast } from "sonner"
 import { BlockContentEditor } from "@/components/admin/block-content-editor"
 import { adminApi, ApiError } from "@/lib/api-client"
+import { AiGenerateDialog } from "@/components/admin/ai-generate-dialog"
+import { LessonBuilderSkeleton } from "@/components/skeletons"
 
 const BLOCK_ICONS: Record<string, any> = {
   vocabulary: BookOpen,
@@ -56,6 +59,7 @@ export default function LessonBuilderPage() {
   // Quiz question creation
   const [quizDialogOpen, setQuizDialogOpen] = useState(false)
   const [quizBlockId, setQuizBlockId] = useState("")
+  const [aiDialogOpen, setAiDialogOpen] = useState(false)
   const [quizForm, setQuizForm] = useState({
     type: "multiple_choice",
     prompt: "",
@@ -175,20 +179,20 @@ export default function LessonBuilderPage() {
     })
   }
 
-  if (loading) return <div className="text-center py-12 text-gray-400">Loading...</div>
+  if (loading) return <LessonBuilderSkeleton />
   if (error) return <div className="text-center py-12 text-red-500">{error}</div>
   if (!lesson) return null
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-4 sm:space-y-6 max-w-4xl px-1 sm:px-0">
       {/* Header */}
-      <div className="flex items-start gap-4">
-        <Button variant="ghost" size="sm" onClick={() => router.push(`/admin/courses/${courseId}`)}>
+      <div className="flex items-start gap-2 sm:gap-4">
+        <Button variant="ghost" size="sm" className="shrink-0" onClick={() => router.push(`/admin/courses/${courseId}`)}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <div className="flex-1">
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold">{lesson.title}</h1>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-bold truncate">{lesson.title}</h1>
             <Badge className={STATUS_COLORS[lesson.status]}>{lesson.status}</Badge>
           </div>
           {lesson.objective && <p className="text-gray-500 text-sm mt-1">{lesson.objective}</p>}
@@ -238,9 +242,14 @@ export default function LessonBuilderPage() {
       {/* Content Blocks */}
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Content Blocks</h2>
-        <Button size="sm" onClick={() => setBlockDialogOpen(true)}>
-          <Plus className="h-4 w-4 mr-1" /> Add Block
-        </Button>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={() => setAiDialogOpen(true)}>
+            <Sparkles className="h-4 w-4 mr-1" /> AI Generate
+          </Button>
+          <Button size="sm" onClick={() => setBlockDialogOpen(true)}>
+            <Plus className="h-4 w-4 mr-1" /> Add Block
+          </Button>
+        </div>
       </div>
 
       {blocks.length === 0 ? (
@@ -429,6 +438,16 @@ export default function LessonBuilderPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* AI Generate Dialog */}
+      <AiGenerateDialog
+        open={aiDialogOpen}
+        onOpenChange={setAiDialogOpen}
+        type="lesson"
+        context={`Lesson: ${lesson?.title} | Objective: ${lesson?.objective ?? ""}`}
+        lessonId={lessonId}
+        onSaved={fetchLesson}
+      />
     </div>
   )
 }

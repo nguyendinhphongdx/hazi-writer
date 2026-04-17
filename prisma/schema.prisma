@@ -45,13 +45,14 @@ enum LessonStatus {
 }
 
 model User {
-  id        String     @id @db.Uuid
-  email     String     @unique
-  name      String?
-  googleId  String?    @unique
-  status    UserStatus @default(active)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String     @unique
+  passwordHash String?
+  name         String?
+  googleId     String?    @unique
+  status       UserStatus @default(active)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
   userRoles      UserRole[]
   createdCourses Course[]         @relation("CourseCreatedBy")
@@ -59,6 +60,26 @@ model User {
   enrollments    Enrollment[]
   attempts       LessonAttempt[]
   progress       LessonProgress[]
+  preferences    UserPreference?
+}
+
+// ─── User Preferences ────────────────────────────────────────
+
+enum AiProvider {
+  google
+  openai
+  anthropic
+}
+
+model UserPreference {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String     @unique @db.Uuid
+  aiProvider    AiProvider @default(google)
+  aiModel       String     @default("gemini-2.0-flash")
+  aiApiKey      String?    // encrypted at app level
+  updatedAt     DateTime   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Role {

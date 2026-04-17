@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { toast } from "sonner"
 import { learnApi, ApiError } from "@/lib/api-client"
+import { LearnCourseDetailSkeleton } from "@/components/skeletons"
 
 const LEVEL_COLORS: Record<string, string> = {
   beginner: "bg-blue-100 text-blue-700",
@@ -63,7 +64,7 @@ export default function CourseDetailPage() {
     }
   }
 
-  if (loading) return <div className="text-center py-12 text-gray-400">Loading...</div>
+  if (loading) return <LearnCourseDetailSkeleton />
   if (!course) return null
 
   // calculate overall progress

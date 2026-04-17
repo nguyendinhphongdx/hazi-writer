@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { useAuth } from "@/components/auth-provider"
 
 export function UserMenu() {
@@ -31,8 +31,7 @@ export function UserMenu() {
     )
   }
 
-  const name = user.user_metadata?.full_name ?? user.email ?? "User"
-  const avatar = user.user_metadata?.avatar_url as string | undefined
+  const name = user.name ?? user.email ?? "User"
   const initials = name
     .split(" ")
     .map((n: string) => n[0])
@@ -45,7 +44,6 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" className="gap-2 px-2">
           <Avatar className="h-7 w-7">
-            {avatar && <AvatarImage src={avatar} alt={name} />}
             <AvatarFallback className="text-xs">{initials}</AvatarFallback>
           </Avatar>
           <span className="hidden sm:inline text-sm max-w-[120px] truncate">{name}</span>

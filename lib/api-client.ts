@@ -52,7 +52,27 @@ async function request<T>(path: string, options?: RequestInit): Promise<ApiRespo
 
 // ─── Admin: Courses ──────────────────────────────────────────
 
+export const authApi = {
+  preferences: {
+    get: () => fetch("/api/auth/preferences").then((r) => r.json()),
+    update: (data: any) =>
+      fetch("/api/auth/preferences", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      }).then((r) => r.json()),
+  },
+}
+
 export const adminApi = {
+  analytics: () => request<any>("/admin/analytics"),
+
+  aiGenerate: (data: { type: string; topic: string; level?: string; language?: string; context?: string; objective?: string }) =>
+    request<{ markdown: string }>("/admin/ai-generate", { method: "POST", body: JSON.stringify(data) }),
+
+  aiSave: (data: { type: string; markdown: string; level?: string; language?: string; moduleId?: string; lessonId?: string }) =>
+    request<any>("/admin/ai-generate/save", { method: "POST", body: JSON.stringify(data) }),
+
   courses: {
     list: (params?: Record<string, string>) => {
       const qs = params ? "?" + new URLSearchParams(params).toString() : ""

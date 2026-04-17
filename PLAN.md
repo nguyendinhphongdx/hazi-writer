@@ -1,8 +1,8 @@
 # Hanzi Writer - Execution Plan
 
-Last updated: 2026-04-14
+Last updated: 2026-04-17
 Owner: Product + Dev
-Project phase: Planning
+Project phase: MVP Complete - Polishing
 
 ## 1) Goal
 Build an admin-driven Chinese learning platform on top of current Hanzi app:
@@ -10,163 +10,187 @@ Build an admin-driven Chinese learning platform on top of current Hanzi app:
 - Learners can study in structured flows and track progress.
 - System supports analytics and iterative content improvement.
 
-## 2) Current Baseline (already exists)
-- AI generation endpoint for character analysis.
-- Main learner page with search, Hanzi animation, comparison mode, speech.
-- Some known issues to fix before scale (API hardening, duplicate submit, state sync bugs).
+## 2) Architecture
 
-## 3) Scope for MVP
-- Admin roles and auth.
-- Course -> Module -> Lesson structure.
-- Lesson blocks: Vocabulary, Sentence, Quiz, Practice.
-- Quiz types: MCQ meaning, pinyin choice, fill blank, sentence reorder.
-- Learner progress tracking and lesson completion gating.
-- Admin publish flow: Draft -> Review -> Published.
+### Tech Stack
+| Layer | Technology |
+|-------|-----------|
+| Frontend | Next.js 16, React 19, Tailwind CSS, Radix UI (shadcn/ui) |
+| Backend | Next.js API Routes, Prisma ORM 6.6 + PostgreSQL |
+| AI | Vercel AI SDK + Google Gemini 2.0 Flash |
+| Auth | Supabase Auth (Google OAuth SSR) |
+| Hosting | Vercel |
+| Testing | Vitest + Testing Library (74 tests) |
 
-## 4) Execution Roadmap
+### Database Models (12)
+User, Role, UserRole, Course, Module, Lesson, LessonBlock, QuizQuestion, QuizOption, Enrollment, LessonAttempt, LessonProgress
 
-### Phase 0 - Stabilize existing app (Week 1)
-Status: TODO
-Tasks:
-- [ ] Fix duplicate request on Enter in learner form.
-- [ ] Fix incorrect pinyin mapping in multi-character view.
-- [ ] Fix comparison component state sync on new results.
-- [ ] Add API input validation and max length.
-- [ ] Add basic rate limiting for generate endpoint.
-Exit criteria:
-- No duplicate API calls on Enter.
-- API rejects invalid payloads and overly long input.
+### API Endpoints (34 total)
+- Admin: 27 endpoints (CRUD for Course, Module, Lesson, Block, Quiz)
+- Learner: 7 endpoints (browse, enroll, progress, quiz submit)
 
-### Phase 1 - Product and UX foundation (Week 1-2)
-Status: TODO
-Tasks:
-- [ ] Finalize PRD (admin + learner flows).
-- [ ] Create IA and screen map.
-- [ ] Define design tokens and component standards.
-- [ ] Build high-fidelity prototype for admin builder and learner player.
-- [ ] Run quick UX validation (5-8 users).
-Exit criteria:
-- Signed-off PRD and clickable prototype.
+### Code Architecture
+```
+Controller → Service → Repository → Prisma
+     ↑            ↑
+  Zod Schema   Business Logic (status transitions, validation)
+```
 
-### Phase 2 - Data and platform foundation (Week 2-3)
-Status: TODO
-Tasks:
-- [ ] Define DB schema for course content and progress.
-- [ ] Implement auth and role model (super admin, content admin, reviewer, learner).
-- [ ] Set up migration workflow.
-- [ ] Add audit fields and content versioning basics.
-Exit criteria:
-- Stable schema and role-protected admin routes.
+## 3) Completed Features
 
-### Phase 3 - Admin content system (Week 3-5)
-Status: TODO
-Tasks:
-- [ ] Course and module management UI.
-- [ ] Lesson builder with block architecture.
-- [ ] Quiz builder with validation and preview.
-- [ ] Draft/review/publish workflow.
-Exit criteria:
-- Admin can publish a complete lesson without code changes.
+### Phase 0 - Stabilize existing app ✅
+- [x] Fix duplicate request on Enter in learner form
+- [x] Fix incorrect pinyin mapping in multi-character view
+- [x] Add API input validation and max length
+- [x] Add rate limiting for generate endpoint
+- [x] Input sanitization for AI prompt
 
-### Phase 4 - Learner experience and scoring (Week 5-7)
-Status: TODO
-Tasks:
-- [ ] Lesson player (Learn -> Practice -> Quiz -> Recap).
-- [ ] Quiz engine and scoring rules.
-- [ ] Progress dashboard and weak-topic review queue.
-- [ ] Completion gating and retry logic.
-Exit criteria:
-- Learner completes full module and receives actionable feedback.
+### Phase 1 - Product and UX foundation ✅
+- [x] Define admin and learner route map
+- [x] Design UI for admin builder and learner player
 
-### Phase 5 - Analytics and beta hardening (Week 7-8)
-Status: TODO
-Tasks:
-- [ ] Event tracking (start, complete, answer, retry, drop-off).
-- [ ] Admin analytics dashboard.
-- [ ] Accessibility pass (keyboard, contrast, focus order).
-- [ ] Performance pass (mobile and desktop).
-Exit criteria:
-- Beta release candidate with baseline KPI instrumentation.
+### Phase 2 - Data and platform foundation ✅
+- [x] Full DB schema (12 models) with Prisma
+- [x] Auth with Supabase (Google OAuth)
+- [x] Role model (super_admin, content_admin, reviewer, learner)
+- [x] Auth provider + protected routes
+- [x] Login page + OAuth callback
+- [x] User menu component (avatar, logout)
+- [x] Middleware auth guard for admin + protected learner routes
 
-## 5) Prioritized Backlog (top 15)
-1. Duplicate submit fix on learner form.
-2. Generate API validation + limits.
-3. Generate API rate limit.
-4. Course/Module/Lesson schema.
-5. Role-based admin access.
-6. Admin course list + create.
-7. Module planner.
-8. Lesson builder shell.
-9. Vocabulary block editor.
-10. Sentence block editor.
-11. Quiz block editor.
-12. Lesson preview mode.
-13. Learner lesson player shell.
-14. Quiz runtime + scoring.
-15. Progress persistence and dashboard.
+### Phase 3 - Admin content system ✅
+- [x] Admin layout with sidebar navigation
+- [x] Admin dashboard with stats
+- [x] Course list page (search, filter by status/level, pagination)
+- [x] Course detail page (edit, module/lesson tree)
+- [x] Course create/update/delete with slug generation
+- [x] Module CRUD with auto-ordering and reorder
+- [x] Lesson CRUD with auto-ordering
+- [x] Lesson builder with block editor
+- [x] Block types: vocabulary, sentence, explanation, quiz
+- [x] Block content editor (form UI, not raw JSON)
+- [x] Quiz question builder (multiple choice with options)
+- [x] Publish workflow: Draft → Review → Published → Archived
+- [x] Status transition validation (can't publish empty course, etc.)
+- [x] Blocks reorder API
 
-## 6) Risks and Mitigations
-- Risk: AI content quality inconsistency.
-  Mitigation: reviewer approval + dictionary checks for critical fields.
-- Risk: API abuse and cost spikes.
-  Mitigation: rate limits, payload limits, monitoring.
-- Risk: Scope creep in lesson builder.
-  Mitigation: strict block MVP and post-MVP backlog.
-- Risk: Weak mobile UX in quiz flows.
-  Mitigation: mobile-first QA and performance budgets.
+### Phase 4 - Learner experience ✅
+- [x] Learn layout with top navigation
+- [x] Course browsing page (published courses, card grid)
+- [x] Course detail page (enrollment, module/lesson tree, progress bar)
+- [x] Enrollment system
+- [x] Lesson player: Learn → Quiz → Recap flow
+- [x] Vocabulary blocks with HanziWriter stroke animation
+- [x] Sentence and explanation block rendering
+- [x] Quiz engine with multiple choice
+- [x] Auto-grading with score calculation
+- [x] Pass/fail logic with configurable passing score
+- [x] Progress tracking (resume position, best score, attempt count)
+- [x] My Learning dashboard (enrolled courses)
+- [x] Character card with click-to-animate + text-to-speech
 
-## 7) KPI Targets for Beta
+### Phase 5 - Quality & Security ✅
+- [x] Vitest setup with 74 unit tests
+- [x] Schema validation tests (24 tests)
+- [x] Utility tests (slugify, pagination, HttpError)
+- [x] API response helper tests
+- [x] Request parsing tests
+- [x] Error handler tests
+- [x] Role policy tests
+- [x] Security tests (sanitization, rate limiting)
+- [x] Toast notifications (replaced all alert() calls)
+- [x] Rate limiter with LRU cleanup and configurable limits
+- [x] AI prompt input sanitization
+- [x] Seed script (roles + sample course with vocabulary + quiz)
+
+### Phase 6 - Polish (In Progress)
+- [x] PLAN.md updated
+- [ ] Loading skeletons for admin and learn pages
+- [ ] Responsive improvements for mobile
+- [ ] Analytics dashboard for admin
+
+## 4) Remaining Work
+
+### Polish (Current Sprint)
+- Loading skeleton components for all pages
+- Mobile-first responsive pass on lesson builder + lesson player
+- Admin analytics dashboard (enrollment stats, quiz performance, lesson completion)
+
+### Future Backlog
+- Drag-drop reorder UI for blocks (API exists)
+- Navigation links from main page to /learn and /admin
+- Error boundaries for React pages
+- CI/CD pipeline (GitHub Actions)
+- Persistent rate limiting (Redis)
+- Content versioning and audit log
+- More quiz types (stroke order interactive, fill blank)
+- Weak-topic review queue
+- Performance optimization (React Query caching, image optimization)
+- Accessibility pass (keyboard, contrast, focus order)
+- Internationalization (i18n)
+
+## 5) KPI Targets for Beta
 - Lesson completion rate >= 45%
 - Quiz accuracy average >= 70%
 - D7 retention >= 25%
 - Median lesson duration: 6-12 minutes
 - Error rate on core flows < 1%
 
-## 8) Working Agreement (for context reset safety)
+## 6) Risks and Mitigations
+- Risk: AI content quality inconsistency
+  Mitigation: reviewer approval + dictionary checks for critical fields
+- Risk: API abuse and cost spikes
+  Mitigation: rate limits, payload limits, input sanitization
+- Risk: Scope creep in lesson builder
+  Mitigation: strict block MVP and post-MVP backlog
+- Risk: Weak mobile UX in quiz flows
+  Mitigation: mobile-first QA and responsive improvements
+
+## 7) Working Agreement
 When resuming work after context reset:
 1. Read this file first.
-2. Check section "Current Sprint" and "Latest Decisions".
-3. Continue from the first unchecked item in "Active Tasks".
-4. Append new changes to "Work Log".
+2. Check section "Remaining Work".
+3. Run `npm test` to verify current state.
+4. Continue from the first unchecked item.
 
-## 9) Current Sprint
-Sprint name: Sprint 0 - Stabilization + Planning
-Sprint window: 2026-04-14 to 2026-04-21
-Sprint goal: Stabilize current app and lock architecture direction.
+## 8) Quick Start
+```bash
+# Install dependencies
+npm install --legacy-peer-deps
 
-### Active Tasks
-- [x] A1: Fix duplicate submit and pinyin mapping bugs.
-- [x] A2: Harden generate API (validation + rate limit).
-- [x] A3: Draft DB schema for course/module/lesson/content blocks.
-- [x] A4: Define admin and learner route map.
-- [x] A5: Draft wireframes for admin builder and learner player.
-- [x] A6: Set up Supabase + Prisma project skeleton.
-- [x] A7: Implement role guard and base API response pattern.
+# Setup environment (.env)
+DATABASE_URL=postgresql://...
+NEXT_PUBLIC_SUPABASE_URL=https://...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+GOOGLE_GENERATIVE_AI_API_KEY=...
 
-### Latest Decisions
-- Use phased delivery: stabilize first, then authoring, then learner expansion.
-- Keep MVP quiz types to 4 formats only.
-- Keep publish workflow simple: Draft -> Review -> Published.
-- Stack decision locked: Supabase Auth + Supabase Postgres + Prisma ORM.
+# Database setup
+npx prisma migrate dev
+npx prisma generate
+npm run prisma:seed
 
-## 10) Work Log
-- 2026-04-14: Created master execution plan file.
-- 2026-04-14: Added docs/UX-FLOW.md with detailed admin and learner UX flows.
-- 2026-04-14: Added docs/DB-SCHEMA-DRAFT.md with data model, rules, and migration plan.
-- 2026-04-14: Added docs/ARCHITECTURE-SUPABASE-PRISMA.md for FE/BE module design.
-- 2026-04-14: Added Supabase + Prisma code skeleton (schema phase 1, middleware, API response, role policy).
-- 2026-04-14: Added first admin endpoint with controller/service/repository flow at /api/v1/admin/courses.
-- 2026-04-14: Fixed duplicate submit and pinyin mapping bug in learner UI.
-- 2026-04-14: Added request validation and basic rate limiting to generate API.
-- 2026-04-14: Added docs/WIREFRAMES.md for admin and learner low-fi wireframes.
-- 2026-04-14: Implemented admin module and lesson create APIs with controller/service/repository structure.
+# Development
+npm run dev
 
-## 11) Handoff Template
-Use this template whenever pausing work:
+# Testing
+npm test
+npm run test:watch
+```
 
-Date:
-Completed:
-In progress:
-Blocked:
-Next 3 actions:
-Notes:
+## 9) Work Log
+- 2026-04-14: Created master execution plan. Sprint 0 stabilization.
+- 2026-04-14: Added Supabase + Prisma skeleton, first admin endpoints.
+- 2026-04-14: Fixed duplicate submit and pinyin mapping bugs.
+- 2026-04-17: Extended Prisma schema to 12 models (+LessonBlock, Quiz, Progress).
+- 2026-04-17: Built complete admin API (27 endpoints) with full CRUD.
+- 2026-04-17: Built learner API (7 endpoints) with enrollment + quiz submit.
+- 2026-04-17: Built admin UI (dashboard, courses, course detail, lesson builder).
+- 2026-04-17: Built learner UI (browse, course detail, lesson player, my learning).
+- 2026-04-17: Added auth system (Google OAuth, login page, auth provider, user menu).
+- 2026-04-17: Expanded seed data with sample course + lessons + quiz.
+- 2026-04-17: Integrated HanziWriter animation into lesson player.
+- 2026-04-17: Added block content editor forms (vocabulary, sentence, explanation).
+- 2026-04-17: Replaced all alert() with toast notifications.
+- 2026-04-17: Setup Vitest with 74 passing tests.
+- 2026-04-17: Improved rate limiting and added AI prompt sanitization.
+- 2026-04-17: Updated PLAN.md to reflect actual project state.

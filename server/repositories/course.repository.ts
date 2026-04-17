@@ -75,6 +75,10 @@ export const courseRepository = {
         modules: {
           orderBy: { orderNo: "asc" },
           include: {
+            lessons: {
+              orderBy: { orderNo: "asc" },
+              select: { id: true, title: true, status: true, orderNo: true },
+            },
             _count: { select: { lessons: true } },
           },
         },
